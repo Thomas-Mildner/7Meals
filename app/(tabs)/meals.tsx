@@ -1,7 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { View, Text, StyleSheet, SectionList, TouchableOpacity, ActivityIndicator, Alert, Platform, TextInput } from 'react-native';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useMeals } from '../../hooks/useMeals';
 import { useTheme } from '../../context/ThemeContext';
@@ -15,6 +14,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { uploadMealImage, deleteMealImage } from '../../services/storage';
 import ImageSourceModal from '../../components/ImageSourceModal';
 import MealDetailsModal from '../../components/MealDetailsModal';
+import { seedDatabase } from '../../utils/seed';
 
 
 export default function MealsScreen() {
@@ -35,6 +35,24 @@ export default function MealsScreen() {
     const [mealTypeFilter, setMealTypeFilter] = useState<'all' | 'breakfast' | 'main'>('all');
     const [toastVisible, setToastVisible] = useState(false);
     const [toastMessage, setToastMessage] = useState('');
+    const [isSeeding, setIsSeeding] = useState(false);
+
+    const handleLoadSampleMeals = async () => {
+        if (!user || user.isAnonymous || isSeeding) return;
+        setIsSeeding(true);
+        try {
+            const ok = await seedDatabase(user.uid);
+            await refreshMeals();
+            if (ok) {
+                setToastMessage('Beispieldaten wurden geladen! 🎉');
+                setToastVisible(true);
+            }
+        } catch (err) {
+            console.error('Failed to seed sample meals:', err);
+        } finally {
+            setIsSeeding(false);
+        }
+    };
 
     const breakfastCount = meals.filter(m => m.mealTypes?.includes('breakfast')).length;
     const mainCount = meals.filter(m => !m.mealTypes || m.mealTypes.length === 0 || m.mealTypes.includes('main')).length;
@@ -146,124 +164,123 @@ export default function MealsScreen() {
         }
     };
 
-    const renderItem = ({ item }: any) => (
-        <TouchableOpacity 
-            activeOpacity={0.9} 
-            onPress={() => setViewingMealDetails(item)}
-            style={{ marginBottom: 16 }}
-        >
-            <LinearGradient
-                colors={[colors.card, theme === 'dark' ? '#2a2a2a' : '#e6e6e6']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={[styles.mealCard, { marginBottom: 0 }]}
+    const renderItem = ({ item }: any) => {
+        const primaryCategory = Array.isArray(item.categories) && item.categories.length > 0 ? item.categories[0] : null;
+        const accentColor = (primaryCategory && (colors as any)[primaryCategory]) || colors.primary;
+
+        return (
+            <TouchableOpacity
+                activeOpacity={0.9}
+                onPress={() => setViewingMealDetails(item)}
+                style={{ marginBottom: 16 }}
             >
-            {/* <View style={[styles.categoryStrip, { backgroundColor: Colors[item.category] }]} /> - Removing single color strip */}
-            <View style={[styles.categoryStrip, { backgroundColor: theme === 'dark' ? '#444' : '#ddd' }]} />
+                <View style={[styles.mealCard, { marginBottom: 0 }]}>
+                    <View style={[styles.categoryStrip, { backgroundColor: accentColor }]} />
 
-            <View style={styles.mealContent}>
-                <View style={styles.mealHeader}>
-                    <Text style={styles.mealName}>{item.name}</Text>
-                    <View style={styles.actions}>
-                        <TouchableOpacity onPress={() => { setEditingMeal(item); setEditModalVisible(true); }} hitSlop={10} style={{ marginRight: 10 }}>
-                            <Ionicons name="create-outline" size={20} color={colors.primary} />
-                        </TouchableOpacity>
-                        <TouchableOpacity onPress={() => handleTakeImage(item)} hitSlop={10} style={{ marginRight: 10 }}>
-                            <Ionicons name="camera-outline" size={20} color={colors.primary} />
-                        </TouchableOpacity>
-                        <TouchableOpacity onPress={() => {
-                            if (user?.isAnonymous || !user?.email) {
-                                Alert.alert('Login erforderlich', 'Um Gerichte zu teilen, musst du mit einer E-Mail-Adresse angemeldet sein.');
-                                return;
-                            }
-                            toggleShared(item.id, !item.isShared);
-                        }} hitSlop={10} style={{ marginRight: 10 }}>
-                            <Ionicons name={item.isShared ? "share-social" : "share-social-outline"} size={20} color={item.isShared ? colors.primary : "#666"} />
-                        </TouchableOpacity>
-                        <TouchableOpacity onPress={() => toggleFavorite(item.id, !item.isFavorite)} hitSlop={10} style={{ marginRight: 10 }}>
-                            <Ionicons name={item.isFavorite ? "heart" : "heart-outline"} size={22} color={item.isFavorite ? "#ff6b6b" : "#666"} />
-                        </TouchableOpacity>
-                        <TouchableOpacity onPress={() => removeMeal(item.id)} hitSlop={10}>
-                            <Ionicons name="trash-outline" size={20} color="#ff6b6b" />
-                        </TouchableOpacity>
+                    <View style={styles.mealContent}>
+                        <View style={styles.mealHeader}>
+                            <Text style={styles.mealName}>{item.name}</Text>
+                            <View style={styles.actions}>
+                                <TouchableOpacity onPress={() => { setEditingMeal(item); setEditModalVisible(true); }} hitSlop={10} style={{ marginRight: 10 }}>
+                                    <Ionicons name="create-outline" size={20} color={colors.primary} />
+                                </TouchableOpacity>
+                                <TouchableOpacity onPress={() => handleTakeImage(item)} hitSlop={10} style={{ marginRight: 10 }}>
+                                    <Ionicons name="camera-outline" size={20} color={colors.primary} />
+                                </TouchableOpacity>
+                                <TouchableOpacity onPress={() => {
+                                    if (user?.isAnonymous || !user?.email) {
+                                        Alert.alert('Login erforderlich', 'Um Gerichte zu teilen, musst du mit einer E-Mail-Adresse angemeldet sein.');
+                                        return;
+                                    }
+                                    toggleShared(item.id, !item.isShared);
+                                }} hitSlop={10} style={{ marginRight: 10 }}>
+                                    <Ionicons name={item.isShared ? "share-social" : "share-social-outline"} size={20} color={item.isShared ? colors.primary : colors.textMuted} />
+                                </TouchableOpacity>
+                                <TouchableOpacity onPress={() => toggleFavorite(item.id, !item.isFavorite)} hitSlop={10} style={{ marginRight: 10 }}>
+                                    <Ionicons name={item.isFavorite ? "heart" : "heart-outline"} size={22} color={item.isFavorite ? colors.danger : colors.textMuted} />
+                                </TouchableOpacity>
+                                <TouchableOpacity onPress={() => removeMeal(item.id)} hitSlop={10}>
+                                    <Ionicons name="trash-outline" size={20} color={colors.danger} />
+                                </TouchableOpacity>
+                            </View>
+                        </View>
+
+                        {!isCompactMode && item.description ? (
+                            <Text style={styles.mealDescription} numberOfLines={2}>{item.description}</Text>
+                        ) : null}
+
+                        {uploadingMealId === item.id ? (
+                            <View style={styles.imageLoadingContainer}>
+                                <ActivityIndicator size="small" color={colors.primary} />
+                                <Text style={styles.imageLoadingText}>Wird hochgeladen...</Text>
+                            </View>
+                        ) : !isCompactMode && item.imageUrl ? (
+                            <View style={styles.imageContainer}>
+                                <Image
+                                    source={{ uri: item.imageUrl }}
+                                    style={styles.mealImage}
+                                    contentFit="cover"
+                                    transition={200}
+                                    cachePolicy="memory-disk"
+                                />
+                                <TouchableOpacity
+                                    style={styles.deleteImageButton}
+                                    onPress={() => handleDeleteImage(item)}
+                                >
+                                    <Ionicons name="close-circle" size={24} color="rgba(255, 255, 255, 0.9)" />
+                                </TouchableOpacity>
+                            </View>
+                        ) : null}
+
+                        {item.lastEaten && (
+                            <Text style={{ fontSize: 12, color: colors.textMuted, marginBottom: 8 }}>
+                                Zuletzt: {new Date(item.lastEaten).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                            </Text>
+                        )}
+
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                            {item.mealTypes?.includes('breakfast') && (
+                                <View style={[styles.categoryBadge, { backgroundColor: colors.secondary + '20', flexDirection: 'row', alignItems: 'center' }]}>
+                                    <Ionicons name="cafe-outline" size={10} color={colors.secondary} style={{ marginRight: 3 }} />
+                                    <Text style={[styles.categoryText, { color: colors.secondary }]}>Frühstück</Text>
+                                </View>
+                            )}
+                            {(!item.mealTypes || item.mealTypes.length === 0 || item.mealTypes.includes('main')) && (
+                                <View style={[styles.categoryBadge, { backgroundColor: colors.primary + '20', flexDirection: 'row', alignItems: 'center' }]}>
+                                    <Ionicons name="restaurant-outline" size={10} color={colors.primary} style={{ marginRight: 3 }} />
+                                    <Text style={[styles.categoryText, { color: colors.primary }]}>Mittag / Abend</Text>
+                                </View>
+                            )}
+
+                            {item.categories && Array.isArray(item.categories) && item.categories.map((cat: string) => (
+                                <View key={cat} style={[styles.categoryBadge, { backgroundColor: ((colors as any)[cat] || colors.primary) + '20' }]}>
+                                    <Text style={[styles.categoryText, { color: (colors as any)[cat] || colors.primary }]}>
+                                        {getCategoryLabel(cat)}
+                                    </Text>
+                                </View>
+                            ))}
+
+                            {item.duration && (
+                                <View style={styles.metaBadge}>
+                                    <Ionicons name="time-outline" size={12} color={colors.textSecondary} style={{ marginRight: 4 }} />
+                                    <Text style={[styles.categoryText, { color: colors.textSecondary }]}>{item.duration} Min</Text>
+                                </View>
+                            )}
+
+                            {item.difficulty && (
+                                <View style={styles.metaBadge}>
+                                    <Ionicons name="bar-chart-outline" size={12} color={colors.textSecondary} style={{ marginRight: 4 }} />
+                                    <Text style={[styles.categoryText, { color: colors.textSecondary }]}>
+                                        {item.difficulty === 'easy' ? 'Leicht' : item.difficulty === 'medium' ? 'Mittel' : 'Schwer'}
+                                    </Text>
+                                </View>
+                            )}
+                        </View>
                     </View>
                 </View>
-
-                {!isCompactMode && item.description ? (
-                    <Text style={styles.mealDescription} numberOfLines={2}>{item.description}</Text>
-                ) : null}
-
-                {uploadingMealId === item.id ? (
-                    <View style={styles.imageLoadingContainer}>
-                        <ActivityIndicator size="small" color={colors.primary} />
-                        <Text style={styles.imageLoadingText}>Wird hochgeladen...</Text>
-                    </View>
-                ) : !isCompactMode && item.imageUrl ? (
-                    <View style={styles.imageContainer}>
-                        <Image
-                            source={{ uri: item.imageUrl }}
-                            style={styles.mealImage}
-                            contentFit="cover"
-                            transition={200}
-                            cachePolicy="memory-disk"
-                        />
-                        <TouchableOpacity 
-                            style={styles.deleteImageButton} 
-                            onPress={() => handleDeleteImage(item)}
-                        >
-                            <Ionicons name="close-circle" size={24} color="rgba(255, 255, 255, 0.9)" />
-                        </TouchableOpacity>
-                    </View>
-                ) : null}
-
-                {item.lastEaten && (
-                    <Text style={{ fontSize: 12, color: '#888', marginBottom: 8 }}>
-                        Zuletzt: {new Date(item.lastEaten).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
-                    </Text>
-                )}
-
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                    {item.mealTypes?.includes('breakfast') && (
-                        <View style={[styles.categoryBadge, { backgroundColor: '#E9C46A25', flexDirection: 'row', alignItems: 'center' }]}>
-                            <Ionicons name="cafe-outline" size={10} color="#E9C46A" style={{ marginRight: 3 }} />
-                            <Text style={[styles.categoryText, { color: '#E9C46A' }]}>Frühstück</Text>
-                        </View>
-                    )}
-                    {(!item.mealTypes || item.mealTypes.length === 0 || item.mealTypes.includes('main')) && (
-                        <View style={[styles.categoryBadge, { backgroundColor: colors.primary + '20', flexDirection: 'row', alignItems: 'center' }]}>
-                            <Ionicons name="restaurant-outline" size={10} color={colors.primary} style={{ marginRight: 3 }} />
-                            <Text style={[styles.categoryText, { color: colors.primary }]}>Mittag / Abend</Text>
-                        </View>
-                    )}
-
-                    {item.categories && Array.isArray(item.categories) && item.categories.map((cat: string) => (
-                        <View key={cat} style={[styles.categoryBadge, { backgroundColor: (colors as any)[cat] + '20' }]}>
-                            <Text style={[styles.categoryText, { color: (colors as any)[cat] }]}>
-                                {getCategoryLabel(cat)}
-                            </Text>
-                        </View>
-                    ))}
-                    
-                    {item.duration && (
-                        <View style={styles.metaBadge}>
-                            <Ionicons name="time-outline" size={12} color={colors.text} style={{marginRight: 4}} />
-                            <Text style={[styles.categoryText, { color: colors.text }]}>{item.duration} Min</Text>
-                        </View>
-                    )}
-                    
-                    {item.difficulty && (
-                        <View style={styles.metaBadge}>
-                            <Ionicons name="bar-chart-outline" size={12} color={colors.text} style={{marginRight: 4}} />
-                            <Text style={[styles.categoryText, { color: colors.text }]}>
-                                {item.difficulty === 'easy' ? 'Leicht' : item.difficulty === 'medium' ? 'Mittel' : 'Schwer'}
-                            </Text>
-                        </View>
-                    )}
-                </View>
-            </View>
-            </LinearGradient>
-        </TouchableOpacity>
-    );
+            </TouchableOpacity>
+        );
+    };
 
     // Prepare Sections (Safe filtering)
     const filteredMeals = meals.filter(m => {
@@ -316,13 +333,13 @@ export default function MealsScreen() {
                 </View>
                 <View style={styles.headerActions}>
                     <TouchableOpacity
-                        style={[styles.iconButton, { backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' }]}
+                        style={[styles.iconButton, styles.secondaryIconButton]}
                         onPress={() => setIsCompactMode(!isCompactMode)}
                     >
                         <Ionicons name={isCompactMode ? "image-outline" : "list"} size={22} color={colors.text} />
                     </TouchableOpacity>
                     <TouchableOpacity
-                        style={[styles.iconButton, { backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' }]}
+                        style={[styles.iconButton, styles.secondaryIconButton]}
                         onPress={() => setFriendModalVisible(true)}
                     >
                         <Ionicons name="people-outline" size={22} color={colors.text} />
@@ -331,10 +348,10 @@ export default function MealsScreen() {
                         style={[styles.iconButton, styles.addButton]}
                         onPress={() => setModalVisible(true)}
                     >
-                        <Ionicons name="add" size={26} color="#fff" />
+                        <Ionicons name="add" size={26} color={colors.onPrimary} />
                     </TouchableOpacity>
                     <TouchableOpacity
-                        style={[styles.iconButton, { backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' }]}
+                        style={[styles.iconButton, styles.secondaryIconButton]}
                         onPress={() => setProfileModalVisible(true)}
                     >
                         <Ionicons name="person-outline" size={22} color={colors.text} />
@@ -343,11 +360,11 @@ export default function MealsScreen() {
             </View>
 
             <View style={styles.searchContainer}>
-                <Ionicons name="search-outline" size={20} color="#888" style={styles.searchIcon} />
+                <Ionicons name="search-outline" size={20} color={colors.textMuted} style={styles.searchIcon} />
                 <TextInput
                     style={[styles.searchInput, Platform.OS === 'web' && { outlineStyle: 'none' } as any]}
                     placeholder="Gerichte durchsuchen..."
-                    placeholderTextColor="#888"
+                    placeholderTextColor={colors.textMuted}
                     value={searchQuery}
                     onChangeText={setSearchQuery}
                     clearButtonMode="while-editing"
@@ -370,17 +387,17 @@ export default function MealsScreen() {
                 <TouchableOpacity
                     style={[
                         styles.filterTab,
-                        mealTypeFilter === 'breakfast' && [styles.filterTabActive, { backgroundColor: '#E9C46A', borderColor: '#E9C46A' }]
+                        mealTypeFilter === 'breakfast' && [styles.filterTabActive, { backgroundColor: colors.secondary, borderColor: colors.secondary }]
                     ]}
                     onPress={() => setMealTypeFilter('breakfast')}
                 >
                     <Ionicons
                         name="cafe-outline"
                         size={14}
-                        color={mealTypeFilter === 'breakfast' ? '#1D3557' : colors.text}
+                        color={mealTypeFilter === 'breakfast' ? colors.onSecondary : colors.text}
                         style={{ marginRight: 5 }}
                     />
-                    <Text style={[styles.filterTabText, mealTypeFilter === 'breakfast' && { color: '#1D3557', fontWeight: 'bold' }]}>
+                    <Text style={[styles.filterTabText, mealTypeFilter === 'breakfast' && { color: colors.onSecondary, fontWeight: 'bold' }]}>
                         Frühstück ({breakfastCount})
                     </Text>
                 </TouchableOpacity>
@@ -395,7 +412,7 @@ export default function MealsScreen() {
                     <Ionicons
                         name="restaurant-outline"
                         size={14}
-                        color={mealTypeFilter === 'main' ? '#fff' : colors.text}
+                        color={mealTypeFilter === 'main' ? colors.onPrimary : colors.text}
                         style={{ marginRight: 5 }}
                     />
                     <Text style={[styles.filterTabText, mealTypeFilter === 'main' && styles.filterTabTextActive]}>
@@ -434,10 +451,26 @@ export default function MealsScreen() {
                             </View>
                             <Text style={styles.emptyTitle}>Noch keine Gerichte</Text>
                             <Text style={styles.emptyText}>
-                                {mealTypeFilter === 'breakfast' 
+                                {mealTypeFilter === 'breakfast'
                                     ? "Noch keine Frühstücks-Gerichte vorhanden. Tippe auf '+' um eines hinzuzufügen!"
-                                    : "Füge deine Lieblingsgerichte hinzu oder tippe auf das Schraubenschlüssel-Symbol für Beispieldaten."}
+                                    : "Füge deine Lieblingsgerichte über das '+' oben hinzu."}
                             </Text>
+                            {user && !user.isAnonymous && meals.length === 0 && !searchQuery.trim() && (
+                                <TouchableOpacity
+                                    style={styles.seedButton}
+                                    onPress={handleLoadSampleMeals}
+                                    disabled={isSeeding}
+                                >
+                                    {isSeeding ? (
+                                        <ActivityIndicator size="small" color={colors.onPrimary} style={{ marginRight: 8 }} />
+                                    ) : (
+                                        <Ionicons name="sparkles-outline" size={18} color={colors.onPrimary} style={{ marginRight: 8 }} />
+                                    )}
+                                    <Text style={styles.seedButtonText}>
+                                        {isSeeding ? 'Lade Beispieldaten...' : 'Beispieldaten laden'}
+                                    </Text>
+                                </TouchableOpacity>
+                            )}
                         </View>
                     }
                     stickySectionHeadersEnabled={false}
@@ -502,7 +535,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     },
     subtitle: {
         fontSize: 16,
-        color: '#888',
+        color: colors.textMuted,
         marginBottom: 4,
         fontWeight: '500',
     },
@@ -523,22 +556,27 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         shadowColor: "#000",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 8,
-        elevation: 4,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: theme === 'dark' ? 0.25 : 0.08,
+        shadowRadius: 6,
+        elevation: 3,
+    },
+    secondaryIconButton: {
+        backgroundColor: colors.surfaceSecondary,
+        borderWidth: 1,
+        borderColor: colors.border,
     },
     searchContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(128,128,128,0.08)',
+        backgroundColor: colors.inputBackground,
         marginHorizontal: 24,
         marginBottom: 12,
         paddingHorizontal: 16,
         borderRadius: 16,
         height: 50,
         borderWidth: 1,
-        borderColor: 'rgba(128,128,128,0.1)',
+        borderColor: colors.border,
     },
     filterRow: {
         flexDirection: 'row',
@@ -552,13 +590,13 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         paddingVertical: 7,
         paddingHorizontal: 12,
         borderRadius: 20,
-        backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
+        backgroundColor: colors.surfaceSecondary,
         borderWidth: 1,
-        borderColor: 'transparent',
+        borderColor: colors.border,
     },
     filterTabActive: {
-        backgroundColor: colors.primary,
-        borderColor: colors.primary,
+        backgroundColor: colors.primarySolid,
+        borderColor: colors.primarySolid,
     },
     filterTabText: {
         fontSize: 12,
@@ -566,7 +604,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         color: colors.text,
     },
     filterTabTextActive: {
-        color: '#fff',
+        color: colors.onPrimary,
     },
     searchIcon: {
         marginRight: 10,
@@ -578,10 +616,21 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         height: '100%',
     },
     seedButton: {
-        backgroundColor: '#4a5568',
+        backgroundColor: colors.primarySolid,
+        paddingHorizontal: 20,
+        paddingVertical: 12,
+        borderRadius: 14,
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: 20,
+    },
+    seedButtonText: {
+        color: colors.onPrimary,
+        fontSize: 15,
+        fontWeight: '700',
     },
     addButton: {
-        backgroundColor: colors.primary,
+        backgroundColor: colors.primarySolid,
     },
     listContent: {
         paddingHorizontal: 20,
@@ -593,10 +642,12 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         marginBottom: 16,
         flexDirection: 'row',
         overflow: 'hidden',
+        borderWidth: 1,
+        borderColor: colors.border,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
+        shadowOpacity: theme === 'dark' ? 0.25 : 0.06,
+        shadowRadius: 6,
         elevation: 3,
     },
     categoryStrip: {
@@ -627,7 +678,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     },
     mealDescription: {
         fontSize: 13,
-        color: '#999',
+        color: colors.textSecondary,
         marginBottom: 8,
         fontStyle: 'italic',
         lineHeight: 18,
@@ -641,7 +692,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     metaBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(128,128,128,0.1)',
+        backgroundColor: colors.surfaceSecondary,
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 8,
@@ -663,7 +714,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         position: 'absolute',
         top: 8,
         right: 8,
-        backgroundColor: 'rgba(0, 0, 0, 0.4)',
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
         borderRadius: 12,
         zIndex: 10,
         elevation: 10,
@@ -674,14 +725,14 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         height: 100,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: 'rgba(0,0,0,0.05)',
+        backgroundColor: colors.surfaceSecondary,
         borderRadius: 12,
         marginBottom: 12,
     },
     imageLoadingText: {
         marginTop: 8,
         fontSize: 12,
-        color: '#888',
+        color: colors.textMuted,
     },
     centerContainer: {
         flex: 1,
@@ -690,7 +741,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     },
     loadingText: {
         marginTop: 10,
-        color: '#888',
+        color: colors.textMuted,
     },
     emptyContainer: {
         alignItems: 'center',
@@ -702,7 +753,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         width: 100,
         height: 100,
         borderRadius: 50,
-        backgroundColor: 'rgba(42, 157, 143, 0.1)',
+        backgroundColor: colors.primary + '1A',
         justifyContent: 'center',
         alignItems: 'center',
         marginBottom: 20,
@@ -714,7 +765,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         marginBottom: 10,
     },
     emptyText: {
-        color: '#888',
+        color: colors.textMuted,
         textAlign: 'center',
         fontSize: 16,
         lineHeight: 24,
@@ -741,13 +792,13 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     demoBanner: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: colors.primary + '15',
+        backgroundColor: colors.primary + '18',
         marginHorizontal: 20,
         marginBottom: 16,
         padding: 12,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: colors.primary + '30',
+        borderColor: colors.primary + '45',
     },
     demoBannerText: {
         color: colors.text,

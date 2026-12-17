@@ -7,18 +7,67 @@ import { updateLastEatenDate } from '../services/meals';
 
 const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
+interface PlanStoreState {
+    userId: string | null;
+    plan: DayPlan[];
+    startDate: string | null;
+}
+
+let sharedPlanStore: PlanStoreState = {
+    userId: null,
+    plan: [],
+    startDate: null,
+};
+
+const planListeners = new Set<(state: PlanStoreState) => void>();
+
+const setSharedPlanState = (userId: string | null, plan: DayPlan[], startDate: string | null) => {
+    sharedPlanStore = { userId, plan, startDate };
+    planListeners.forEach((listener) => listener(sharedPlanStore));
+};
+
 export const useMealPlan = () => {
-    const { meals, refreshMeals } = useMeals();
+    const { meals, refreshMeals, markAsEaten } = useMeals();
     const { user } = useAuth();
-    const [plan, setPlan] = useState<DayPlan[]>([]);
-    const [startDate, setStartDate] = useState<string | null>(null);
+    const [plan, setPlan] = useState<DayPlan[]>(() =>
+        sharedPlanStore.userId === (user?.uid || null) ? sharedPlanStore.plan : []
+    );
+    const [startDate, setStartDate] = useState<string | null>(() =>
+        sharedPlanStore.userId === (user?.uid || null) ? sharedPlanStore.startDate : null
+    );
     const [config, setConfig] = useState({ meat: 2, fish: 2, veg: 2, brotzeit: 1, maxTime: 0 });
     const [loadingPlan, setLoadingPlan] = useState(false);
 
-    // Load plan on mount
+    useEffect(() => {
+        const listener = (state: PlanStoreState) => {
+            if (state.userId === (user?.uid || null)) {
+                setPlan(state.plan);
+                setStartDate(state.startDate);
+            }
+        };
+        planListeners.add(listener);
+        return () => {
+            planListeners.delete(listener);
+        };
+    }, [user?.uid]);
+
+    // Load plan on mount or user change
     useEffect(() => {
         const loadPlan = async () => {
-            if (!user) return;
+            if (!user) {
+                setSharedPlanState(null, [], null);
+                setPlan([]);
+                setStartDate(null);
+                return;
+            }
+            if (sharedPlanStore.userId !== user.uid) {
+                setSharedPlanState(user.uid, [], null);
+                setPlan([]);
+                setStartDate(null);
+            }
+            if (user.isAnonymous) {
+                return;
+            }
             setLoadingPlan(true);
             try {
                 const storedPlan = await getPlanService(user.uid);
@@ -71,8 +120,7 @@ export const useMealPlan = () => {
                             };
                         }
                     });
-                    setPlan(migratedDays);
-                    setStartDate(storedPlan.startDate);
+                    setSharedPlanState(user.uid, migratedDays, storedPlan.startDate);
                 }
             } catch (e) {
                 console.error("Failed to load plan", e);
@@ -85,8 +133,8 @@ export const useMealPlan = () => {
 
     const saveCurrentPlan = async (newPlan: DayPlan[], newStartDate: string) => {
         if (!user) return;
-        setPlan(newPlan);
-        setStartDate(newStartDate);
+        setSharedPlanState(user.uid, newPlan, newStartDate);
+        if (user.isAnonymous) return;
         try {
             await savePlanService(user.uid, {
                 days: newPlan,
@@ -98,7 +146,7 @@ export const useMealPlan = () => {
     };
 
     const archiveOldPlan = async () => {
-        if (!plan || plan.length === 0 || !startDate) return;
+        if (!plan || plan.length === 0 || !startDate || user?.isAnonymous) return;
 
         console.log("Archiving old plan...");
         const start = new Date(startDate);
@@ -470,9 +518,10 @@ export const useMealPlan = () => {
     };
 
     const clearPlan = async () => {
-        setPlan([]);
-        setStartDate(null);
-        if (user) await savePlanService(user.uid, { days: [], startDate: null });
+        setSharedPlanState(user?.uid || null, [], null);
+        if (user && !user.isAnonymous) {
+            await savePlanService(user.uid, { days: [], startDate: null });
+        }
     };
 
     const toggleMealEaten = async (index: number, slot: DaySlot = 'dinner') => {
@@ -491,9 +540,9 @@ export const useMealPlan = () => {
             }
         };
 
-        setPlan(updatedPlan);
+        setSharedPlanState(user?.uid || null, updatedPlan, startDate);
 
-        if (user) {
+        if (user && !user.isAnonymous) {
             try {
                 await savePlanService(user.uid, {
                     days: updatedPlan,
@@ -508,9 +557,13 @@ export const useMealPlan = () => {
         if (newEatenState) {
             try {
                 if (!targetMeal.id.startsWith('brotzeit-') && !targetMeal.id.startsWith('placeholder-') && !targetMeal.id.startsWith('leftover-')) {
-                    const today = new Date().toISOString();
-                    await updateLastEatenDate(targetMeal.id, today);
-                    await refreshMeals();
+                    if (user?.isAnonymous) {
+                        await markAsEaten(targetMeal.id);
+                    } else {
+                        const today = new Date().toISOString();
+                        await updateLastEatenDate(targetMeal.id, today);
+                        await refreshMeals();
+                    }
                 }
             } catch (e) {
                 console.error("Failed to update global lastEaten", e);

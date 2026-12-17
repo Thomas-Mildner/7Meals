@@ -209,8 +209,8 @@ export default function ProfileModal({ visible, onClose }: any) {
                         
                         {newestMeal && (
                             <View style={styles.insightItem}>
-                                <View style={[styles.insightIcon, { backgroundColor: 'rgba(76, 209, 55, 0.15)' }]}>
-                                    <Ionicons name="restaurant-outline" size={20} color="#4cd137" />
+                                <View style={[styles.insightIcon, { backgroundColor: colors.success + '20' }]}>
+                                    <Ionicons name="restaurant-outline" size={20} color={colors.success} />
                                 </View>
                                 <View style={{ flex: 1 }}>
                                     <Text style={styles.insightTitle}>Zuletzt gegessen</Text>
@@ -221,8 +221,8 @@ export default function ProfileModal({ visible, onClose }: any) {
                         
                         {oldestMeal && oldestMeal.id !== newestMeal?.id && (
                             <View style={styles.insightItem}>
-                                <View style={[styles.insightIcon, { backgroundColor: 'rgba(255, 107, 107, 0.15)' }]}>
-                                    <Ionicons name="time-outline" size={20} color="#ff6b6b" />
+                                <View style={[styles.insightIcon, { backgroundColor: colors.danger + '20' }]}>
+                                    <Ionicons name="time-outline" size={20} color={colors.danger} />
                                 </View>
                                 <View style={{ flex: 1 }}>
                                     <Text style={styles.insightTitle}>Lange nicht gegessen</Text>
@@ -337,9 +337,9 @@ export default function ProfileModal({ visible, onClose }: any) {
                         <Text style={styles.sectionHeader}>Konto</Text>
                         <TouchableOpacity style={styles.menuItem} onPress={handleLogout}>
                             <View style={styles.menuItemIcon}>
-                                <Ionicons name="log-out-outline" size={24} color="#ff6b6b" />
+                                <Ionicons name="log-out-outline" size={24} color={colors.danger} />
                             </View>
-                            <Text style={[styles.menuItemText, { color: '#ff6b6b' }]}>Abmelden</Text>
+                            <Text style={[styles.menuItemText, { color: colors.danger }]}>Abmelden</Text>
                         </TouchableOpacity>
                     </View>
 
@@ -369,7 +369,7 @@ export default function ProfileModal({ visible, onClose }: any) {
 
                     <View style={{ alignItems: 'center', marginTop: 30, marginBottom: 20 }}>
                         <TouchableOpacity onPress={() => Linking.openURL('https://mildner-thomas.de/?utm=7meals')}>
-                            <Text style={{ color: '#888', fontSize: 14 }}>
+                            <Text style={{ color: colors.textMuted, fontSize: 14 }}>
                                 Erstellt mit ♡ von Thomas Mildner
                             </Text>
                         </TouchableOpacity>
@@ -454,7 +454,9 @@ const getStyles = (colors: any) => StyleSheet.create({
     },
     closeButton: {
         padding: 5,
-        backgroundColor: colors.card,
+        backgroundColor: colors.surfaceSecondary,
+        borderWidth: 1,
+        borderColor: colors.border,
         borderRadius: 15,
     },
     content: {
@@ -467,19 +469,21 @@ const getStyles = (colors: any) => StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: colors.card,
+        borderWidth: 1,
+        borderColor: colors.border,
         padding: 20,
         borderRadius: 16,
         marginBottom: 30,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
+        shadowOpacity: 0.08,
         shadowRadius: 4,
     },
     avatarContainer: {
         width: 60,
         height: 60,
         borderRadius: 30,
-        backgroundColor: 'rgba(42, 157, 143, 0.15)',
+        backgroundColor: colors.primary + '20',
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 16,
@@ -488,7 +492,7 @@ const getStyles = (colors: any) => StyleSheet.create({
         flex: 1,
     },
     userLabel: {
-        color: '#888',
+        color: colors.textMuted,
         fontSize: 12,
         marginBottom: 2,
     },
@@ -501,7 +505,7 @@ const getStyles = (colors: any) => StyleSheet.create({
         marginBottom: 24,
     },
     sectionHeader: {
-        color: '#888',
+        color: colors.textMuted,
         fontSize: 13,
         fontWeight: '700',
         marginBottom: 10,
@@ -511,6 +515,8 @@ const getStyles = (colors: any) => StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: colors.card,
+        borderWidth: 1,
+        borderColor: colors.border,
         padding: 16,
         borderRadius: 12,
         marginBottom: 10,
@@ -534,6 +540,8 @@ const getStyles = (colors: any) => StyleSheet.create({
     },
     statBox: {
         backgroundColor: colors.card,
+        borderWidth: 1,
+        borderColor: colors.border,
         padding: 16,
         borderRadius: 16,
         alignItems: 'center',
@@ -552,13 +560,15 @@ const getStyles = (colors: any) => StyleSheet.create({
     },
     statLabel: {
         fontSize: 12,
-        color: '#888',
+        color: colors.textMuted,
         fontWeight: '600',
     },
     insightItem: {
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: colors.card,
+        borderWidth: 1,
+        borderColor: colors.border,
         padding: 16,
         borderRadius: 12,
         marginBottom: 10,
@@ -577,7 +587,7 @@ const getStyles = (colors: any) => StyleSheet.create({
     },
     insightTitle: {
         fontSize: 12,
-        color: '#888',
+        color: colors.textMuted,
         marginBottom: 2,
         fontWeight: '600',
     },
@@ -587,7 +597,7 @@ const getStyles = (colors: any) => StyleSheet.create({
         fontWeight: 'bold',
     },
     timePickerButton: {
-        backgroundColor: 'rgba(128,128,128,0.1)',
+        backgroundColor: colors.surfaceSecondary,
         paddingHorizontal: 12,
         paddingVertical: 8,
         borderRadius: 8,
@@ -606,6 +616,8 @@ const getStyles = (colors: any) => StyleSheet.create({
     },
     dayPickerContent: {
         backgroundColor: colors.card,
+        borderWidth: 1,
+        borderColor: colors.border,
         width: '100%',
         borderRadius: 20,
         padding: 20,
@@ -628,7 +640,7 @@ const getStyles = (colors: any) => StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 15,
         borderBottomWidth: 1,
-        borderBottomColor: 'rgba(128,128,128,0.1)',
+        borderBottomColor: colors.border,
     },
     dayOptionText: {
         color: colors.text,

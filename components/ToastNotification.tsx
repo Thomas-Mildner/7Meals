@@ -74,9 +74,9 @@ export default function ToastNotification({
     const getIcon = () => {
         switch (type) {
             case 'success':
-                return { name: 'checkmark-circle' as const, color: '#10B981' };
+                return { name: 'checkmark-circle' as const, color: colors.success };
             case 'error':
-                return { name: 'alert-circle' as const, color: '#EF4444' };
+                return { name: 'alert-circle' as const, color: colors.danger };
             default:
                 return { name: 'information-circle' as const, color: colors.primary };
         }
@@ -101,8 +101,8 @@ export default function ToastNotification({
                 style={[
                     styles.toastContainer,
                     {
-                        backgroundColor: theme === 'dark' ? '#1F2937' : '#FFFFFF',
-                        borderColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                        backgroundColor: colors.card,
+                        borderColor: colors.border,
                     },
                 ]}
             >
@@ -113,11 +113,11 @@ export default function ToastNotification({
                     <Text style={[styles.titleText, { color: colors.text }]}>
                         {type === 'success' ? 'Erfolgreich!' : 'Hinweis'}
                     </Text>
-                    <Text style={[styles.messageText, { color: theme === 'dark' ? '#9CA3AF' : '#4B5563' }]} numberOfLines={2}>
+                    <Text style={[styles.messageText, { color: colors.textSecondary }]} numberOfLines={2}>
                         {message}
                     </Text>
                 </View>
-                <Ionicons name="close" size={18} color={theme === 'dark' ? '#6B7280' : '#9CA3AF'} style={styles.closeIcon} />
+                <Ionicons name="close" size={18} color={colors.textMuted} style={styles.closeIcon} />
             </TouchableOpacity>
         </Animated.View>
     );

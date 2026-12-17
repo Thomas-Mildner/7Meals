@@ -1,4 +1,5 @@
 import { User as FirebaseUser } from 'firebase/auth';
+import { ThemeColors } from '../constants/Colors';
 
 export type MealType = 'breakfast' | 'main';
 export type DaySlot = 'breakfast' | 'lunch' | 'dinner';
@@ -42,17 +43,20 @@ export interface MealPlanDay {
 export interface AuthContextType {
   user: FirebaseUser | null;
   loading: boolean;
+  authError: string | null;
+  clearAuthError: () => void;
   loginAnonymously: () => Promise<void>;
   loginWithEmail: (email: string, password: string) => Promise<any>;
   registerWithEmail: (email: string, password: string) => Promise<any>;
   loginWithCredential: (credential: any) => Promise<any>;
+  loginWithGoogleWeb: () => Promise<void>;
   googleProvider: any;
   logout: () => Promise<void>;
 }
 
 export interface ThemeContextType {
   theme: 'light' | 'dark';
-  colors: any; // We can type this strictly later based on Colors.ts
+  colors: ThemeColors;
   toggleTheme: () => void;
 }
 

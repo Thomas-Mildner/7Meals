@@ -71,37 +71,37 @@ export default function MealDetailsModal({ visible, meal, onClose }: MealDetails
                         
                         <View style={styles.tagsRow}>
                             {meal.mealTypes?.includes('breakfast') && (
-                                <View style={[styles.categoryBadge, { backgroundColor: '#E9C46A25', flexDirection: 'row', alignItems: 'center' }]}>
-                                    <Ionicons name="cafe-outline" size={12} color="#E9C46A" style={{ marginRight: 4 }} />
-                                    <Text style={[styles.categoryText, { color: '#E9C46A' }]}>FRÜHSTÜCK</Text>
+                                <View style={[styles.categoryBadge, { backgroundColor: colors.secondary + '20', flexDirection: 'row', alignItems: 'center' }]}>
+                                    <Ionicons name="cafe-outline" size={12} color={colors.secondary} style={{ marginRight: 4 }} />
+                                    <Text style={[styles.categoryText, { color: colors.secondary }]}>FRÜHSTÜCK</Text>
                                 </View>
                             )}
                             {(!meal.mealTypes || meal.mealTypes.length === 0 || meal.mealTypes.includes('main')) && (
-                                <View style={[styles.categoryBadge, { backgroundColor: colors.primary + '25', flexDirection: 'row', alignItems: 'center' }]}>
+                                <View style={[styles.categoryBadge, { backgroundColor: colors.primary + '20', flexDirection: 'row', alignItems: 'center' }]}>
                                     <Ionicons name="restaurant-outline" size={12} color={colors.primary} style={{ marginRight: 4 }} />
                                     <Text style={[styles.categoryText, { color: colors.primary }]}>MITTAG / ABEND</Text>
                                 </View>
                             )}
 
                             {meal.categories && Array.isArray(meal.categories) && meal.categories.map((cat: string) => (
-                                <View key={cat} style={[styles.categoryBadge, { backgroundColor: (colors as any)[cat] + '20' }]}>
-                                    <Text style={[styles.categoryText, { color: (colors as any)[cat] }]}>
+                                <View key={cat} style={[styles.categoryBadge, { backgroundColor: ((colors as any)[cat] || colors.primary) + '20' }]}>
+                                    <Text style={[styles.categoryText, { color: (colors as any)[cat] || colors.primary }]}>
                                         {getCategoryLabel(cat)}
                                     </Text>
                                 </View>
                             ))}
 
                             {meal.duration && (
-                                <View style={styles.metaBadge}>
-                                    <Ionicons name="time-outline" size={14} color={colors.text} style={{marginRight: 4}} />
-                                    <Text style={[styles.metaText, { color: colors.text }]}>{meal.duration} Min</Text>
+                                <View style={[styles.metaBadge, { backgroundColor: colors.surfaceSecondary }]}>
+                                    <Ionicons name="time-outline" size={14} color={colors.textSecondary} style={{ marginRight: 4 }} />
+                                    <Text style={[styles.metaText, { color: colors.textSecondary }]}>{meal.duration} Min</Text>
                                 </View>
                             )}
                             
                             {meal.difficulty && (
-                                <View style={styles.metaBadge}>
-                                    <Ionicons name="bar-chart-outline" size={14} color={colors.text} style={{marginRight: 4}} />
-                                    <Text style={[styles.metaText, { color: colors.text }]}>
+                                <View style={[styles.metaBadge, { backgroundColor: colors.surfaceSecondary }]}>
+                                    <Ionicons name="bar-chart-outline" size={14} color={colors.textSecondary} style={{ marginRight: 4 }} />
+                                    <Text style={[styles.metaText, { color: colors.textSecondary }]}>
                                         {meal.difficulty === 'easy' ? 'Leicht' : meal.difficulty === 'medium' ? 'Mittel' : 'Schwer'}
                                     </Text>
                                 </View>
@@ -112,7 +112,7 @@ export default function MealDetailsModal({ visible, meal, onClose }: MealDetails
                         {meal.description ? (
                             <View style={styles.section}>
                                 <Text style={[styles.sectionTitle, { color: colors.text }]}>Beschreibung</Text>
-                                <Text style={[styles.descriptionText, { color: theme === 'dark' ? '#ccc' : '#555' }]}>
+                                <Text style={[styles.descriptionText, { color: colors.textSecondary }]}>
                                     {meal.description}
                                 </Text>
                             </View>
@@ -122,7 +122,7 @@ export default function MealDetailsModal({ visible, meal, onClose }: MealDetails
                         {meal.ingredients && meal.ingredients.length > 0 ? (
                             <View style={styles.section}>
                                 <Text style={[styles.sectionTitle, { color: colors.text }]}>Zutaten</Text>
-                                <View style={[styles.ingredientsContainer, { backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.03)' : '#f9f9f9' }]}>
+                                <View style={[styles.ingredientsContainer, { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }]}>
                                     {meal.ingredients.map((ingredient, idx) => (
                                         <View key={idx} style={styles.ingredientRow}>
                                             <View style={[styles.bullet, { backgroundColor: colors.primary }]} />
@@ -136,17 +136,17 @@ export default function MealDetailsModal({ visible, meal, onClose }: MealDetails
                         ) : (
                             <View style={styles.section}>
                                 <Text style={[styles.sectionTitle, { color: colors.text }]}>Zutaten</Text>
-                                <Text style={[styles.emptyText, { color: '#888' }]}>Keine Zutaten hinterlegt.</Text>
+                                <Text style={[styles.emptyText, { color: colors.textMuted }]}>Keine Zutaten hinterlegt.</Text>
                             </View>
                         )}
                         
                         {meal.lastEaten && (
-                            <View style={[styles.lastEatenCard, { backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.05)' : colors.primary + '15' }]}>
-                                <View style={[styles.lastEatenIconContainer, { backgroundColor: colors.primary + '30' }]}>
+                            <View style={[styles.lastEatenCard, { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }]}>
+                                <View style={[styles.lastEatenIconContainer, { backgroundColor: colors.primary + '20' }]}>
                                     <Ionicons name="restaurant-outline" size={24} color={colors.primary} />
                                 </View>
                                 <View style={{ flex: 1 }}>
-                                    <Text style={[styles.lastEatenSubtitle, { color: theme === 'dark' ? '#aaa' : '#666' }]}>
+                                    <Text style={[styles.lastEatenSubtitle, { color: colors.textMuted }]}>
                                         Zuletzt gegessen
                                     </Text>
                                     <Text style={[styles.lastEatenTitle, { color: colors.text }]}>

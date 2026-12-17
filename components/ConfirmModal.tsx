@@ -45,7 +45,7 @@ export default function ConfirmModal({
                         <Ionicons
                             name={type === 'destructive' ? "warning-outline" : "help-circle-outline"}
                             size={40}
-                            color={type === 'destructive' ? "#ff6b6b" : colors.primary}
+                            color={type === 'destructive' ? colors.danger : colors.primary}
                         />
                     </View>
 
@@ -99,6 +99,8 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         maxWidth: 400,
         backgroundColor: colors.card,
         borderRadius: 20,
+        borderWidth: 1,
+        borderColor: colors.border,
         padding: 24,
         alignItems: "center",
         shadowColor: "#000",
@@ -123,7 +125,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     modalText: {
         marginBottom: 24,
         textAlign: "center",
-        color: theme === 'dark' ? '#aaa' : '#666',
+        color: colors.textSecondary,
         fontSize: 16,
         lineHeight: 22,
     },
@@ -140,15 +142,15 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         alignItems: 'center',
     },
     buttonCancel: {
-        backgroundColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
+        backgroundColor: colors.surfaceSecondary,
         borderWidth: 1,
-        borderColor: theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+        borderColor: colors.border,
     },
     buttonConfirm: {
-        backgroundColor: colors.primary,
+        backgroundColor: colors.primarySolid,
     },
     buttonDestructive: {
-        backgroundColor: '#ff6b6b',
+        backgroundColor: colors.dangerSolid,
     },
     textStyleCancel: {
         color: colors.text,
@@ -156,7 +158,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         textAlign: "center"
     },
     textStyleConfirm: {
-        color: "white",
+        color: colors.onPrimary,
         fontWeight: "bold",
         textAlign: "center"
     },

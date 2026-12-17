@@ -17,8 +17,8 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
     const loadTheme = async () => {
         try {
             const savedTheme = await AsyncStorage.getItem('userTheme');
-            if (savedTheme) {
-                setTheme(savedTheme as 'light' | 'dark');
+            if (savedTheme === 'light' || savedTheme === 'dark') {
+                setTheme(savedTheme);
             }
         } catch (e) {
             console.log('Failed to load theme:', e);

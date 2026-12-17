@@ -3,9 +3,14 @@ import { db } from '../config/firebaseConfig';
 
 const PLANS_COLLECTION = 'plans';
 
+const getDb = () => {
+    if (!db) throw new Error('Firebase Firestore ist nicht konfiguriert.');
+    return db;
+};
+
 export const savePlan = async (userId: string, planData: any): Promise<void> => {
     try {
-        const planRef = doc(db, PLANS_COLLECTION, userId);
+        const planRef = doc(getDb(), PLANS_COLLECTION, userId);
         await setDoc(planRef, {
             ...planData,
             updatedAt: new Date().toISOString()
@@ -18,7 +23,7 @@ export const savePlan = async (userId: string, planData: any): Promise<void> => 
 
 export const getPlan = async (userId: string): Promise<any> => {
     try {
-        const planRef = doc(db, PLANS_COLLECTION, userId);
+        const planRef = doc(getDb(), PLANS_COLLECTION, userId);
         const docSnap = await getDoc(planRef);
         if (docSnap.exists()) {
             return docSnap.data();

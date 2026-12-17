@@ -1,6 +1,17 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { getMeals, addMeal as addMealService, deleteMeal as deleteMealService, toggleMealFavorite, updateLastEatenDate, toggleMealShared, getSharedMealsByEmail, importMeal as importMealService, updateMeal as updateMealService } from '../services/meals';
+import {
+    getMeals,
+    addMeal as addMealService,
+    deleteMeal as deleteMealService,
+    toggleMealFavorite,
+    updateLastEatenDate,
+    toggleMealShared,
+    getSharedMealsByEmail,
+    importMeal as importMealService,
+    updateMeal as updateMealService
+} from '../services/meals';
 import { uploadMealImage } from '../services/storage';
+import { createDemoMeals } from '../utils/seed';
 import { useAuth } from './AuthContext';
 import { MealContextType, Meal, MealType } from '../types';
 
@@ -14,9 +25,16 @@ export const MealProvider = ({ children }: { children: React.ReactNode }) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<any>(null);
 
+    const isDemoUser = Boolean(user?.isAnonymous);
+
     const fetchMeals = useCallback(async () => {
         if (!user) {
             setMeals([]);
+            return;
+        }
+        if (user.isAnonymous) {
+            setMeals(createDemoMeals(user.uid));
+            setLoading(false);
             return;
         }
         setLoading(true);
@@ -34,7 +52,17 @@ export const MealProvider = ({ children }: { children: React.ReactNode }) => {
         fetchMeals();
     }, [fetchMeals]);
 
-    const addMeal = async (name: string, categories: string[], description = '', isShared = false, ingredients: string[] = [], duration?: number, difficulty?: 'easy' | 'medium' | 'hard', imageUrl?: string | null, mealTypes: MealType[] = ['main']) => {
+    const addMeal = async (
+        name: string,
+        categories: string[],
+        description = '',
+        isShared = false,
+        ingredients: string[] = [],
+        duration?: number,
+        difficulty?: 'easy' | 'medium' | 'hard',
+        imageUrl?: string | null,
+        mealTypes: MealType[] = ['main']
+    ) => {
         if (!user) return;
 
         // Check for duplicates (case-insensitive)
@@ -43,6 +71,27 @@ export const MealProvider = ({ children }: { children: React.ReactNode }) => {
 
         if (exists) {
             throw new Error("DUPLICATE_MEAL");
+        }
+
+        if (isDemoUser) {
+            const demoMeal: Meal = {
+                id: `demo-custom-${Date.now()}`,
+                name: name.trim(),
+                categories,
+                mealTypes: mealTypes.length > 0 ? mealTypes : ['main'],
+                userId: user.uid,
+                ownerEmail: '',
+                isShared: false,
+                description,
+                isFavorite: false,
+                createdAt: new Date().toISOString(),
+                ingredients,
+                duration,
+                difficulty,
+                imageUrl: imageUrl || null,
+            };
+            setMeals(prev => [demoMeal, ...prev]);
+            return;
         }
 
         setLoading(true);
@@ -73,6 +122,10 @@ export const MealProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     const removeMeal = async (id: string) => {
+        if (isDemoUser) {
+            setMeals(prev => prev.filter(m => m.id !== id));
+            return;
+        }
         setLoading(true);
         try {
             await deleteMealService(id);
@@ -83,37 +136,34 @@ export const MealProvider = ({ children }: { children: React.ReactNode }) => {
         } finally {
             setLoading(false);
         }
-    }
+    };
 
     const toggleFavorite = async (id: string, isFavorite: boolean) => {
-        // Optimistic update
         setMeals(prev => prev.map(m => m.id === id ? { ...m, isFavorite } : m));
+        if (isDemoUser) return;
         try {
             await toggleMealFavorite(id, isFavorite);
         } catch (err) {
             setError(err);
-            // Revert on error
             setMeals(prev => prev.map(m => m.id === id ? { ...m, isFavorite: !isFavorite } : m));
         }
     };
 
     const markAsEaten = async (id: string) => {
         const today = new Date().toISOString();
-        // Optimistic update
         setMeals(prev => prev.map(m => m.id === id ? { ...m, lastEaten: today } : m));
+        if (isDemoUser) return;
         try {
             await updateLastEatenDate(id, today);
         } catch (err) {
             setError(err);
-            // Revert is harder here without previous date, assuming fail is rare.
-            // Could fetchMeals() to restore.
             fetchMeals();
         }
     };
 
     const toggleShared = async (id: string, isShared: boolean) => {
-        // Optimistic update
         setMeals(prev => prev.map(m => m.id === id ? { ...m, isShared } : m));
+        if (isDemoUser) return;
         try {
             const ownerEmail = user?.email || '';
             await toggleMealShared(id, isShared, ownerEmail);
@@ -126,7 +176,6 @@ export const MealProvider = ({ children }: { children: React.ReactNode }) => {
     const editMeal = async (id: string, updates: Partial<Meal>) => {
         if (!user) return;
 
-        // If name changed, check for duplicates
         if (updates.name) {
             const normalizedName = updates.name.trim().toLowerCase();
             const exists = meals.some(m => m.id !== id && m.name.trim().toLowerCase() === normalizedName);
@@ -135,13 +184,13 @@ export const MealProvider = ({ children }: { children: React.ReactNode }) => {
             }
         }
 
-        // Optimistic update
         setMeals(prev => prev.map(m => m.id === id ? { ...m, ...updates } : m));
+        if (isDemoUser) return;
         try {
             await updateMealService(id, updates);
         } catch (err) {
             setError(err);
-            await fetchMeals(); // revert
+            await fetchMeals();
             throw err;
         }
     };
@@ -158,11 +207,31 @@ export const MealProvider = ({ children }: { children: React.ReactNode }) => {
     const importFriendMeal = async (meal: Partial<Meal>) => {
         if (!user) return;
 
-        // Check for duplicates
         const normalizedName = (meal.name || '').trim().toLowerCase();
         const exists = meals.some(m => m.name.trim().toLowerCase() === normalizedName);
         if (exists) {
             throw new Error("DUPLICATE_MEAL");
+        }
+
+        if (isDemoUser) {
+            const imported: Meal = {
+                id: `demo-import-${Date.now()}`,
+                name: meal.name || '',
+                categories: meal.categories || [],
+                mealTypes: (meal.mealTypes && meal.mealTypes.length > 0) ? meal.mealTypes : ['main'],
+                userId: user.uid,
+                ownerEmail: '',
+                isShared: false,
+                description: meal.description || '',
+                isFavorite: false,
+                createdAt: new Date().toISOString(),
+                ingredients: meal.ingredients || [],
+                duration: meal.duration,
+                difficulty: meal.difficulty,
+                imageUrl: null,
+            };
+            setMeals(prev => [imported, ...prev]);
+            return;
         }
 
         setLoading(true);
@@ -179,7 +248,22 @@ export const MealProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     return (
-        <MealContext.Provider value={{ meals, loading, error, addMeal, removeMeal, toggleFavorite, markAsEaten, toggleShared, editMeal, searchFriendMeals, importFriendMeal, refreshMeals: fetchMeals }}>
+        <MealContext.Provider
+            value={{
+                meals,
+                loading,
+                error,
+                addMeal,
+                removeMeal,
+                toggleFavorite,
+                markAsEaten,
+                toggleShared,
+                editMeal,
+                searchFriendMeals,
+                importFriendMeal,
+                refreshMeals: fetchMeals
+            }}
+        >
             {children}
         </MealContext.Provider>
     );

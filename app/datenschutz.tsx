@@ -6,11 +6,11 @@ import { useTheme } from '../context/ThemeContext';
 
 export default function DatenschutzScreen() {
     const router = useRouter();
-    const { colors, theme } = useTheme();
+    const { colors } = useTheme();
 
     return (
         <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-            <View style={[styles.header, { borderBottomColor: theme === 'dark' ? '#333' : '#eee' }]}>
+            <View style={[styles.header, { borderBottomColor: colors.border }]}>
                 <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
                     <Ionicons name="arrow-back" size={24} color={colors.text} />
                 </TouchableOpacity>

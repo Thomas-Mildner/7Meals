@@ -114,8 +114,8 @@ export default function ShoppingScreen() {
                 onPress={() => toggleItem(item.name)}
                 activeOpacity={0.7}
             >
-                <View style={[styles.checkbox, isChecked && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
-                    {isChecked && <Ionicons name="checkmark" size={16} color="#fff" />}
+                <View style={[styles.checkbox, isChecked && { backgroundColor: colors.primarySolid, borderColor: colors.primarySolid }]}>
+                    {isChecked && <Ionicons name="checkmark" size={16} color={colors.onPrimary} />}
                 </View>
                 <View style={styles.itemTextContainer}>
                     <View style={styles.itemTextRow}>
@@ -151,7 +151,7 @@ export default function ShoppingScreen() {
                         </TouchableOpacity>
                     )}
                     <TouchableOpacity
-                        style={[{ backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)', width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' } as any]}
+                        style={[{ backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border, width: 38, height: 38, borderRadius: 19, justifyContent: 'center', alignItems: 'center' } as any]}
                         onPress={() => setProfileModalVisible(true)}
                     >
                         <Ionicons name="person-outline" size={20} color={colors.text} />
@@ -189,7 +189,7 @@ export default function ShoppingScreen() {
                 )}
                 ListEmptyComponent={() => (
                     <View style={[styles.emptyContainer, { marginTop: 40 }]}>
-                        <Ionicons name="cart-outline" size={80} color={colors.primary} style={{ opacity: 0.5, marginBottom: 20 }} />
+                        <Ionicons name="cart-outline" size={80} color={colors.primary} style={{ opacity: 0.7, marginBottom: 20 }} />
                         <Text style={styles.emptyTitle}>Einkaufsliste ist leer</Text>
                         <Text style={styles.emptyText}>
                             Füge Gerichte mit Zutaten zu deinem Wochenplan hinzu, um hier automatisch eine Einkaufsliste zu sehen.
@@ -218,6 +218,8 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     infoBoxContainer: {
         backgroundColor: colors.card,
         borderRadius: 16,
+        borderWidth: 1,
+        borderColor: colors.border,
         marginBottom: 20,
         overflow: 'hidden',
     },
@@ -237,10 +239,9 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         paddingBottom: 16,
     },
     infoBoxText: {
-        color: colors.text,
+        color: colors.textSecondary,
         fontSize: 14,
         lineHeight: 20,
-        opacity: 0.8,
     },
     header: {
         flexDirection: 'row',
@@ -258,11 +259,11 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     clearButton: {
         paddingHorizontal: 12,
         paddingVertical: 6,
-        backgroundColor: 'rgba(255, 107, 107, 0.15)',
+        backgroundColor: colors.danger + '1A',
         borderRadius: 12,
     },
     clearButtonText: {
-        color: '#ff6b6b',
+        color: colors.danger,
         fontWeight: '600',
         fontSize: 14,
     },
@@ -274,23 +275,25 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: colors.card,
+        borderWidth: 1,
+        borderColor: colors.border,
         padding: 16,
         borderRadius: 12,
         marginBottom: 10,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 2,
+        shadowOpacity: theme === 'dark' ? 0.2 : 0.05,
+        shadowRadius: 3,
     },
     itemCheckedContainer: {
-        opacity: 0.6,
+        opacity: 0.65,
     },
     checkbox: {
         width: 24,
         height: 24,
         borderRadius: 6,
         borderWidth: 2,
-        borderColor: '#888',
+        borderColor: colors.textMuted,
         marginRight: 16,
         justifyContent: 'center',
         alignItems: 'center',
@@ -308,11 +311,11 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     itemText: {
         fontSize: 16,
         color: colors.text,
-        fontWeight: '500',
+        fontWeight: '600',
     },
     itemTextChecked: {
         textDecorationLine: 'line-through',
-        color: '#888',
+        color: colors.textMuted,
     },
     badge: {
         backgroundColor: colors.primary + '20',
@@ -331,14 +334,14 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         gap: 6,
     },
     mealChip: {
-        backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
+        backgroundColor: colors.surfaceSecondary,
         paddingHorizontal: 8,
         paddingVertical: 3,
         borderRadius: 6,
     },
     mealChipText: {
         fontSize: 11,
-        color: '#888',
+        color: colors.textSecondary,
         fontWeight: '500',
     },
     emptyContainer: {
@@ -357,7 +360,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     },
     emptyText: {
         fontSize: 16,
-        color: '#888',
+        color: colors.textMuted,
         textAlign: 'center',
         lineHeight: 24,
     },

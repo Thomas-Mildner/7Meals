@@ -134,7 +134,7 @@ export default function FriendMealsModal({ visible, onClose }: any) {
                         <TextInput
                             style={styles.input}
                             placeholder="E-Mail-Adresse des Freundes"
-                            placeholderTextColor={theme === 'dark' ? "#999" : "#666"}
+                            placeholderTextColor={colors.textMuted}
                             value={email}
                             onChangeText={setEmail}
                             keyboardType="email-address"
@@ -147,9 +147,9 @@ export default function FriendMealsModal({ visible, onClose }: any) {
                             disabled={!email.trim() || searching}
                         >
                             {searching ? (
-                                <ActivityIndicator size="small" color="#fff" />
+                                <ActivityIndicator size="small" color={colors.onPrimary} />
                             ) : (
-                                <Ionicons name="search" size={20} color="#fff" />
+                                <Ionicons name="search" size={20} color={colors.onPrimary} />
                             )}
                         </TouchableOpacity>
                     </View>
@@ -163,7 +163,7 @@ export default function FriendMealsModal({ visible, onClose }: any) {
 
                     {searched && !searching && friendMeals.length === 0 && (
                         <View style={styles.emptyContainer}>
-                            <Ionicons name="search-outline" size={48} color="#888" />
+                            <Ionicons name="search-outline" size={48} color={colors.textMuted} />
                             <Text style={styles.emptyText}>Keine geteilten Gerichte gefunden.</Text>
                             <Text style={styles.emptyHint}>Dieser Freund hat noch keine Gerichte geteilt oder die E-Mail-Adresse ist nicht korrekt.</Text>
                         </View>
@@ -197,6 +197,8 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         maxHeight: '80%',
         backgroundColor: colors.card,
         borderRadius: 20,
+        borderWidth: 1,
+        borderColor: colors.border,
         padding: 20,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
@@ -216,7 +218,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         color: colors.text,
     },
     description: {
-        color: '#888',
+        color: colors.textSecondary,
         fontSize: 14,
         marginBottom: 16,
         lineHeight: 20,
@@ -228,7 +230,9 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     },
     input: {
         flex: 1,
-        backgroundColor: colors.background,
+        backgroundColor: colors.inputBackground,
+        borderWidth: 1,
+        borderColor: colors.border,
         color: colors.text,
         padding: 12,
         borderRadius: 10,
@@ -239,7 +243,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 22,
-        backgroundColor: colors.primary,
+        backgroundColor: colors.primarySolid,
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -252,7 +256,9 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     mealCard: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: colors.background,
+        backgroundColor: colors.surfaceSecondary,
+        borderWidth: 1,
+        borderColor: colors.border,
         borderRadius: 12,
         padding: 12,
         marginBottom: 10,
@@ -285,12 +291,12 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: colors.primary,
+        backgroundColor: colors.primarySolid,
         justifyContent: 'center',
         alignItems: 'center',
     },
     importButtonDisabled: {
-        backgroundColor: '#888',
+        backgroundColor: colors.textMuted,
         opacity: 0.6,
     },
     centerContainer: {
@@ -299,7 +305,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     },
     searchingText: {
         marginTop: 10,
-        color: '#888',
+        color: colors.textMuted,
     },
     emptyContainer: {
         alignItems: 'center',
@@ -313,7 +319,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         marginTop: 12,
     },
     emptyHint: {
-        color: '#888',
+        color: colors.textMuted,
         fontSize: 13,
         textAlign: 'center',
         marginTop: 6,

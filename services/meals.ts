@@ -4,13 +4,18 @@ import { Meal, MealType } from '../types';
 
 const MEALS_COLLECTION = 'meals';
 
+const getDb = () => {
+    if (!db) throw new Error('Firebase Firestore ist nicht konfiguriert.');
+    return db;
+};
+
 // Migrating 'category' (string) to 'categories' (array)
 // Old: { name: '...', category: 'meat' }
 // New: { name: '...', categories: ['meat', 'veg'] }
 
 export const addMeal = async (name: string, categories: string[], userId: string, ownerEmail = '', isShared = false, description = '', ingredients: string[] = [], duration?: number, difficulty?: 'easy' | 'medium' | 'hard', imageUrl?: string | null, mealTypes: MealType[] = ['main']): Promise<Meal> => {
     try {
-        const docRef = await addDoc(collection(db, MEALS_COLLECTION), {
+        const docRef = await addDoc(collection(getDb(), MEALS_COLLECTION), {
             name,
             categories, // expects array
             mealTypes: (mealTypes && mealTypes.length > 0) ? mealTypes : ['main'],
@@ -34,7 +39,7 @@ export const addMeal = async (name: string, categories: string[], userId: string
 
 export const getMeals = async (userId: string): Promise<Meal[]> => {
     try {
-        const q = query(collection(db, MEALS_COLLECTION), where("userId", "==", userId));
+        const q = query(collection(getDb(), MEALS_COLLECTION), where("userId", "==", userId));
         const querySnapshot = await getDocs(q);
         const meals: Meal[] = [];
         querySnapshot.forEach((doc) => {
@@ -56,7 +61,7 @@ export const getMeals = async (userId: string): Promise<Meal[]> => {
 
 export const deleteMeal = async (id: string): Promise<void> => {
     try {
-        await deleteDoc(doc(db, MEALS_COLLECTION, id));
+        await deleteDoc(doc(getDb(), MEALS_COLLECTION, id));
     } catch (error) {
         console.error("Error deleting meal: ", error);
         throw error;
@@ -65,7 +70,7 @@ export const deleteMeal = async (id: string): Promise<void> => {
 
 export const toggleMealFavorite = async (id: string, isFavorite: boolean): Promise<void> => {
     try {
-        const mealRef = doc(db, MEALS_COLLECTION, id);
+        const mealRef = doc(getDb(), MEALS_COLLECTION, id);
         await updateDoc(mealRef, {
             isFavorite: isFavorite
         });
@@ -77,7 +82,7 @@ export const toggleMealFavorite = async (id: string, isFavorite: boolean): Promi
 
 export const updateLastEatenDate = async (id: string, date: string): Promise<void> => {
     try {
-        const mealRef = doc(db, MEALS_COLLECTION, id);
+        const mealRef = doc(getDb(), MEALS_COLLECTION, id);
         await updateDoc(mealRef, {
             lastEaten: date
         });
@@ -89,7 +94,7 @@ export const updateLastEatenDate = async (id: string, date: string): Promise<voi
 
 export const updateMeal = async (id: string, { name, categories, description, isShared, imageUrl, ingredients, duration, difficulty, mealTypes }: Partial<Meal>): Promise<void> => {
     try {
-        const mealRef = doc(db, MEALS_COLLECTION, id);
+        const mealRef = doc(getDb(), MEALS_COLLECTION, id);
         const updates: any = {};
         if (name !== undefined) updates.name = name;
         if (categories !== undefined) updates.categories = categories;
@@ -112,7 +117,7 @@ export const updateMeal = async (id: string, { name, categories, description, is
 
 export const toggleMealShared = async (id: string, isShared: boolean, ownerEmail = ''): Promise<void> => {
     try {
-        const mealRef = doc(db, MEALS_COLLECTION, id);
+        const mealRef = doc(getDb(), MEALS_COLLECTION, id);
         const updates: any = { isShared };
         if (ownerEmail) {
             updates.ownerEmail = ownerEmail.toLowerCase();
@@ -129,7 +134,7 @@ export const getSharedMealsByEmail = async (email: string): Promise<Meal[]> => {
         // Query only by ownerEmail to avoid Firestore composite index requirement
         // Filter isShared client-side
         const q = query(
-            collection(db, MEALS_COLLECTION),
+            collection(getDb(), MEALS_COLLECTION),
             where("ownerEmail", "==", email.toLowerCase())
         );
         const querySnapshot = await getDocs(q);
@@ -155,7 +160,7 @@ export const getSharedMealsByEmail = async (email: string): Promise<Meal[]> => {
 export const importMeal = async (meal: Partial<Meal>, userId: string, ownerEmail: string): Promise<Meal> => {
     try {
         const mealTypes: MealType[] = (meal.mealTypes && meal.mealTypes.length > 0) ? (meal.mealTypes as MealType[]) : ['main'];
-        const docRef = await addDoc(collection(db, MEALS_COLLECTION), {
+        const docRef = await addDoc(collection(getDb(), MEALS_COLLECTION), {
             name: meal.name,
             categories: meal.categories || [],
             mealTypes,

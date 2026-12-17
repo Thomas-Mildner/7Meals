@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { Colors } from '../constants/Colors';
+import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { AuthProvider } from '../context/AuthContext';
 import { MealProvider } from '../context/MealContext';
@@ -98,8 +98,9 @@ function AppLayout() {
             style.id = 'theme-styles';
             style.innerHTML = `
                 /* Main Container */
-                html {
+                html, body {
                     background-color: ${colors.background} !important;
+                    color: ${colors.text} !important;
                 }
                 #root {
                     max-width: 800px !important;
@@ -115,14 +116,14 @@ function AppLayout() {
                     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
                     background-color: ${colors.card} !important;
                     color: ${colors.text} !important;
-                    border-color: ${theme === 'dark' ? '#444' : '#ddd'} !important;
+                    border-color: ${colors.border} !important;
                 }
 
                 /* Header */
                 .react-datepicker__header,
                 .react-datepicker__header--time {
-                    background-color: ${theme === 'dark' ? '#1a1a1a' : '#f0f0f0'} !important;
-                    border-bottom: 1px solid ${theme === 'dark' ? '#444' : '#ddd'} !important;
+                    background-color: ${colors.surfaceSecondary} !important;
+                    border-bottom: 1px solid ${colors.border} !important;
                 }
 
                 /* Text Colors */
@@ -149,20 +150,20 @@ function AppLayout() {
 
                 /* Hover & Selection */
                 .react-datepicker__time-list-item:hover {
-                    background-color: ${theme === 'dark' ? '#333' : '#e0e0e0'} !important;
+                    background-color: ${colors.surfaceSecondary} !important;
                     color: ${colors.text} !important;
                 }
                 .react-datepicker__time-list-item--selected,
                 .react-datepicker__day--selected,
                 .react-datepicker__day--keyboard-selected {
-                    background-color: ${Colors.primary} !important;
-                    color: #fff !important;
+                    background-color: ${colors.primarySolid} !important;
+                    color: ${colors.onPrimary} !important;
                     font-weight: bold !important;
                 }
 
                 /* Arrows */
                 .react-datepicker__navigation-icon::before {
-                    border-color: ${theme === 'dark' ? '#aaa' : '#666'} !important;
+                    border-color: ${colors.textMuted} !important;
                 }
                 
                 /* Triangle pointer removal/fix */
@@ -196,6 +197,7 @@ function AppLayout() {
     return (
         <AuthProvider>
             <MealProvider>
+                <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
                 <Stack screenOptions={{ headerShown: false }}>
                     <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                     <Stack.Screen name="(auth)" options={{ headerShown: false }} />

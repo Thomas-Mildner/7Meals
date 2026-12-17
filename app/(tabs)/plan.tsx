@@ -1,6 +1,5 @@
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, Alert, Platform } from 'react-native';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useMealPlan } from '../../hooks/useMealPlan';
 import { useMeals } from '../../hooks/useMeals';
@@ -211,7 +210,7 @@ export default function PlanScreen() {
         const isPlaceholder = mealItem.id?.startsWith('placeholder-') || mealItem.id?.startsWith('leftover-');
 
         const slotColor = slot === 'breakfast'
-            ? '#E9C46A'
+            ? colors.secondary
             : slot === 'dinner'
                 ? colors.primary
                 : colors.fish;
@@ -241,11 +240,11 @@ export default function PlanScreen() {
                             <Ionicons
                                 name={isEaten ? "checkmark-circle" : "ellipse-outline"}
                                 size={14}
-                                color={isEaten ? "#fff" : "#888"}
+                                color={isEaten ? "#FFFFFF" : colors.textMuted}
                             />
                             <Text style={[
                                 styles.eatenButtonTextCompact,
-                                { color: isEaten ? "#fff" : "#888" }
+                                { color: isEaten ? "#FFFFFF" : colors.textMuted }
                             ]}>
                                 {isEaten ? "Gegessen" : "Essen"}
                             </Text>
@@ -274,10 +273,10 @@ export default function PlanScreen() {
                         { borderColor: (mealItem.categories && Array.isArray(mealItem.categories) && mealItem.categories.length > 0) ? ((colors as any)[mealItem.categories[0]] || slotColor) : slotColor }
                     ]}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <Text style={[styles.mealName, isPlaceholder && { fontStyle: 'italic', color: '#888' }]}>
+                            <Text style={[styles.mealName, isPlaceholder && { fontStyle: 'italic', color: colors.textMuted }]}>
                                 {mealItem.name}
                             </Text>
-                            {mealItem.isFavorite && <Ionicons name="heart" size={14} color="#ff6b6b" />}
+                            {mealItem.isFavorite && <Ionicons name="heart" size={14} color={colors.danger} />}
                         </View>
 
                         {uploadingMealId === mealItem.id ? (
@@ -312,15 +311,15 @@ export default function PlanScreen() {
                                 </View>
                             ))}
                             {mealItem.duration && (
-                                <View style={[styles.categoryBadge, { backgroundColor: 'rgba(128,128,128,0.1)', flexDirection: 'row', alignItems: 'center' }]}>
-                                    <Ionicons name="time-outline" size={11} color={colors.text} style={{ marginRight: 3 }} />
-                                    <Text style={[styles.categoryText, { color: colors.text }]}>{mealItem.duration}m</Text>
+                                <View style={[styles.categoryBadge, { backgroundColor: colors.surfaceSecondary, flexDirection: 'row', alignItems: 'center' }]}>
+                                    <Ionicons name="time-outline" size={11} color={colors.textSecondary} style={{ marginRight: 3 }} />
+                                    <Text style={[styles.categoryText, { color: colors.textSecondary }]}>{mealItem.duration}m</Text>
                                 </View>
                             )}
                             {mealItem.difficulty && (
                                 <View style={styles.metaBadge}>
-                                    <Ionicons name="bar-chart-outline" size={11} color={colors.text} style={{ marginRight: 3 }} />
-                                    <Text style={[styles.categoryText, { color: colors.text }]}>
+                                    <Ionicons name="bar-chart-outline" size={11} color={colors.textSecondary} style={{ marginRight: 3 }} />
+                                    <Text style={[styles.categoryText, { color: colors.textSecondary }]}>
                                         {mealItem.difficulty === 'easy' ? 'Leicht' : mealItem.difficulty === 'medium' ? 'Mittel' : 'Schwer'}
                                     </Text>
                                 </View>
@@ -347,16 +346,11 @@ export default function PlanScreen() {
         };
 
         return (
-            <LinearGradient
-                colors={[colors.card, theme === 'dark' ? '#2a2a2a' : '#e6e6e6']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.dayCard}
-            >
+            <View style={styles.dayCard}>
                 <View style={styles.dayHeader}>
                     <View>
                         <Text style={styles.dayName}>{dayPlan.dayName || DAYS[index]}</Text>
-                        {startDate && <Text style={{ color: '#888', fontSize: 12 }}>{dateLabel}</Text>}
+                        {startDate && <Text style={{ color: colors.textMuted, fontSize: 12 }}>{dateLabel}</Text>}
                     </View>
                 </View>
 
@@ -365,7 +359,7 @@ export default function PlanScreen() {
                 {renderMealSlot('MITTAGESSEN', 'lunch', dayPlan.lunch, index, 'restaurant-outline', true)}
                 <View style={styles.slotDivider} />
                 {renderMealSlot('ABENDESSEN', 'dinner', dayPlan.dinner, index, 'moon-outline')}
-            </LinearGradient>
+            </View>
         );
     };
 
@@ -380,7 +374,7 @@ export default function PlanScreen() {
                         </TouchableOpacity>
                     )}
                     <TouchableOpacity
-                        style={[{ backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)', width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' } as any]}
+                        style={[{ backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border, width: 38, height: 38, borderRadius: 19, justifyContent: 'center', alignItems: 'center' } as any]}
                         onPress={() => setProfileModalVisible(true)}
                     >
                         <Ionicons name="person-outline" size={20} color={colors.text} />
@@ -410,7 +404,7 @@ export default function PlanScreen() {
                         <View style={styles.progressContainer}>
                             <Text style={styles.progressText}>Ausgewählte Tage: {totalDays}/7</Text>
                             <View style={styles.progressBar}>
-                                <View style={[styles.progressFill, { width: `${(totalDays / 7) * 100}%`, backgroundColor: totalDays === 7 ? colors.primary : '#ff9f43' }]} />
+                                <View style={[styles.progressFill, { width: `${Math.min(100, (totalDays / 7) * 100)}%`, backgroundColor: totalDays === 7 ? colors.primarySolid : colors.secondary }]} />
                             </View>
                         </View>
 
@@ -434,13 +428,13 @@ export default function PlanScreen() {
                                         key={option.value}
                                         style={[
                                             styles.timeOptionButton,
-                                            config.maxTime === option.value && { backgroundColor: colors.primary, borderColor: colors.primary }
+                                            config.maxTime === option.value && { backgroundColor: colors.primarySolid, borderColor: colors.primarySolid }
                                         ]}
                                         onPress={() => updateConfig('maxTime', option.value)}
                                     >
                                         <Text style={[
                                             styles.timeOptionText,
-                                            config.maxTime === option.value && { color: '#fff' }
+                                            config.maxTime === option.value && { color: colors.onPrimary }
                                         ]}>
                                             {option.label}
                                         </Text>
@@ -471,7 +465,7 @@ export default function PlanScreen() {
                 style={{ flex: 1 }}
                 ListEmptyComponent={
                     <View style={styles.emptyContainer}>
-                        <Ionicons name="calendar-clear-outline" size={80} color="#333" />
+                        <Ionicons name="calendar-clear-outline" size={80} color={colors.textMuted} />
                         <Text style={styles.emptyTitle}>Kein aktiver Plan</Text>
                         <Text style={styles.emptyText}>Konfiguriere deine Vorlieben oben und klicke auf Erstellen!</Text>
                     </View>
@@ -529,7 +523,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         color: colors.text,
     },
     clearText: {
-        color: '#ff6b6b',
+        color: colors.danger,
         fontSize: 16,
         fontWeight: '600',
     },
@@ -538,9 +532,11 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         marginTop: 10,
         backgroundColor: colors.card,
         borderRadius: 20,
+        borderWidth: 1,
+        borderColor: colors.border,
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.15,
+        shadowOpacity: theme === 'dark' ? 0.25 : 0.08,
         shadowRadius: 8,
         elevation: 6,
         overflow: 'hidden',
@@ -565,13 +561,13 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         marginBottom: 20,
     },
     progressText: {
-        color: '#888',
+        color: colors.textSecondary,
         marginBottom: 8,
         fontWeight: '600',
     },
     progressBar: {
         height: 6,
-        backgroundColor: theme === 'dark' ? '#333' : '#eee',
+        backgroundColor: colors.surfaceSecondary,
         borderRadius: 3,
         overflow: 'hidden',
     },
@@ -607,21 +603,24 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     timeOptionButton: {
         flex: 1,
         borderWidth: 1,
-        borderColor: '#888',
+        borderColor: colors.border,
+        backgroundColor: colors.surfaceSecondary,
         borderRadius: 10,
         paddingVertical: 8,
         marginHorizontal: 4,
         alignItems: 'center',
     },
     timeOptionText: {
-        color: '#888',
+        color: colors.textSecondary,
         fontSize: 12,
         fontWeight: '600',
     },
     counterControls: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: colors.background,
+        backgroundColor: colors.surfaceSecondary,
+        borderWidth: 1,
+        borderColor: colors.border,
         borderRadius: 12,
         padding: 4,
     },
@@ -636,13 +635,13 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         textAlign: 'center',
     },
     generateButton: {
-        backgroundColor: colors.primary,
+        backgroundColor: colors.primarySolid,
         paddingVertical: 16,
         borderRadius: 14,
         alignItems: 'center',
-        shadowColor: colors.primary,
+        shadowColor: colors.primarySolid,
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
+        shadowOpacity: 0.25,
         shadowRadius: 8,
     },
     disabledButton: {
@@ -650,7 +649,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         shadowOpacity: 0,
     },
     generateButtonText: {
-        color: '#fff',
+        color: colors.onPrimary,
         fontWeight: 'bold',
         fontSize: 16,
         letterSpacing: 0.5,
@@ -662,8 +661,15 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     dayCard: {
         backgroundColor: colors.card,
         borderRadius: 16,
+        borderWidth: 1,
+        borderColor: colors.border,
         padding: 16,
         marginBottom: 12,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: theme === 'dark' ? 0.2 : 0.05,
+        shadowRadius: 6,
+        elevation: 2,
     },
     dayHeader: {
         flexDirection: 'row',
@@ -671,7 +677,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         alignItems: 'center',
         marginBottom: 10,
         borderBottomWidth: 1,
-        borderBottomColor: theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+        borderBottomColor: colors.border,
         paddingBottom: 6,
     },
     slotContainer: {
@@ -713,7 +719,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     },
     slotDivider: {
         height: 1,
-        backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+        backgroundColor: colors.border,
         marginVertical: 10,
     },
     eatenButtonCompact: {
@@ -739,19 +745,19 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         gap: 6
     },
     eatenButtonInactive: {
-        borderColor: '#888',
+        borderColor: colors.border,
         backgroundColor: 'transparent',
     },
     eatenButtonActive: {
-        borderColor: '#4cd137',
-        backgroundColor: '#4cd137',
+        borderColor: colors.successSolid,
+        backgroundColor: colors.successSolid,
     },
     eatenButtonText: {
         fontSize: 12,
         fontWeight: '600',
     },
     dayName: {
-        color: '#888',
+        color: colors.textSecondary,
         fontSize: 14,
         fontWeight: '700',
         textTransform: 'uppercase',
@@ -781,7 +787,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         position: 'absolute',
         top: 8,
         right: 8,
-        backgroundColor: 'rgba(0, 0, 0, 0.4)',
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
         borderRadius: 12,
         zIndex: 10,
         elevation: 10,
@@ -792,14 +798,14 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         height: 100,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: 'rgba(0,0,0,0.05)',
+        backgroundColor: colors.surfaceSecondary,
         borderRadius: 8,
         marginBottom: 10,
     },
     imageLoadingText: {
         marginTop: 8,
         fontSize: 12,
-        color: '#888',
+        color: colors.textMuted,
     },
     categoryBadge: {
         paddingHorizontal: 8,
@@ -809,7 +815,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     metaBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(128,128,128,0.1)',
+        backgroundColor: colors.surfaceSecondary,
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 8,
@@ -822,7 +828,6 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         marginTop: 40,
-        opacity: 0.5,
     },
     emptyTitle: {
         fontSize: 20,
@@ -832,9 +837,10 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         marginBottom: 8,
     },
     emptyText: {
-        color: '#aaa',
+        color: colors.textMuted,
         textAlign: 'center',
         fontSize: 15,
         paddingHorizontal: 40,
+        lineHeight: 22,
     },
 });

@@ -25,13 +25,13 @@ export default function ImageSourceModal({ visible, onClose, onSelectSource }: I
                 onPress={onClose}
             >
                 <Pressable>
-                    <View style={[styles.modalContainer, { backgroundColor: colors.card }]}>
-                        <View style={styles.dragIndicator} />
+                    <View style={[styles.modalContainer, { backgroundColor: colors.card, borderTopWidth: 1, borderColor: colors.border }]}>
+                        <View style={[styles.dragIndicator, { backgroundColor: colors.border }]} />
                         
                         <Text style={[styles.title, { color: colors.text }]}>Foto hinzufügen</Text>
                         
                         <TouchableOpacity 
-                            style={[styles.actionButton, { backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.05)' : '#f3f4f6' }]} 
+                            style={[styles.actionButton, { backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border }]} 
                             onPress={() => onSelectSource('camera')}
                         >
                             <View style={[styles.iconContainer, { backgroundColor: colors.primary + '20' }]}>
@@ -39,13 +39,13 @@ export default function ImageSourceModal({ visible, onClose, onSelectSource }: I
                             </View>
                             <View style={styles.actionTextContainer}>
                                 <Text style={[styles.actionTitle, { color: colors.text }]}>Foto aufnehmen</Text>
-                                <Text style={styles.actionSubtitle}>Kamera öffnen</Text>
+                                <Text style={[styles.actionSubtitle, { color: colors.textMuted }]}>Kamera öffnen</Text>
                             </View>
-                            <Ionicons name="chevron-forward" size={20} color="#888" />
+                            <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
                         </TouchableOpacity>
 
                         <TouchableOpacity 
-                            style={[styles.actionButton, { backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.05)' : '#f3f4f6' }]} 
+                            style={[styles.actionButton, { backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border }]} 
                             onPress={() => onSelectSource('gallery')}
                         >
                             <View style={[styles.iconContainer, { backgroundColor: colors.primary + '20' }]}>
@@ -53,13 +53,13 @@ export default function ImageSourceModal({ visible, onClose, onSelectSource }: I
                             </View>
                             <View style={styles.actionTextContainer}>
                                 <Text style={[styles.actionTitle, { color: colors.text }]}>Aus Galerie wählen</Text>
-                                <Text style={styles.actionSubtitle}>Bestehendes Bild suchen</Text>
+                                <Text style={[styles.actionSubtitle, { color: colors.textMuted }]}>Bestehendes Bild suchen</Text>
                             </View>
-                            <Ionicons name="chevron-forward" size={20} color="#888" />
+                            <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
                         </TouchableOpacity>
 
                         <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
-                            <Text style={styles.cancelButtonText}>Abbrechen</Text>
+                            <Text style={[styles.cancelButtonText, { color: colors.danger }]}>Abbrechen</Text>
                         </TouchableOpacity>
                     </View>
                 </Pressable>

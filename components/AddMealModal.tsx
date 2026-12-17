@@ -195,21 +195,21 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                                 <TextInput
                                     style={[styles.input, styles.importInput]}
                                     placeholder="Rezept-Link einfügen (z.B. Chefkoch)"
-                                    placeholderTextColor={theme === 'dark' ? "#999" : "#666"}
+                                    placeholderTextColor={colors.textMuted}
                                     value={importUrl}
                                     onChangeText={setImportUrl}
                                     autoCapitalize="none"
                                     autoCorrect={false}
                                 />
                                 <TouchableOpacity
-                                    style={[styles.importButton, { backgroundColor: colors.primary }]}
+                                    style={[styles.importButton, { backgroundColor: colors.primarySolid }]}
                                     onPress={handleScrape}
                                     disabled={isScraping || !importUrl}
                                 >
                                     {isScraping ? (
-                                        <ActivityIndicator size="small" color="#fff" />
+                                        <ActivityIndicator size="small" color={colors.onPrimary} />
                                     ) : (
-                                        <Ionicons name="color-wand-outline" size={20} color="#fff" />
+                                        <Ionicons name="color-wand-outline" size={20} color={colors.onPrimary} />
                                     )}
                                 </TouchableOpacity>
                             </View>
@@ -254,12 +254,12 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                                 </View>
                             ) : (
                                 <View style={styles.photoPickerBox}>
-                                    <Ionicons name="camera-outline" size={28} color={theme === 'dark' ? '#888' : '#666'} style={{ marginBottom: 6 }} />
+                                    <Ionicons name="camera-outline" size={28} color={colors.textMuted} style={{ marginBottom: 6 }} />
                                     <Text style={styles.photoPickerPrompt}>Foto zum Gericht hinzufügen</Text>
                                     <View style={styles.photoButtonsRow}>
                                         {!isDesktopWeb && (
                                             <TouchableOpacity
-                                                style={[styles.photoActionButton, { backgroundColor: theme === 'dark' ? '#2A2A2A' : '#EDEDED' }]}
+                                                style={[styles.photoActionButton, { backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border }]}
                                                 onPress={() => pickImage('camera')}
                                             >
                                                 <Ionicons name="camera" size={16} color={colors.primary} style={{ marginRight: 6 }} />
@@ -267,7 +267,7 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                                             </TouchableOpacity>
                                         )}
                                         <TouchableOpacity
-                                            style={[styles.photoActionButton, { backgroundColor: theme === 'dark' ? '#2A2A2A' : '#EDEDED' }]}
+                                            style={[styles.photoActionButton, { backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border }]}
                                             onPress={() => pickImage('gallery')}
                                         >
                                             <Ionicons name="images" size={16} color={colors.primary} style={{ marginRight: 6 }} />
@@ -283,7 +283,7 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                         <TextInput
                             style={styles.input}
                             placeholder="Gericht Name (z.B. Spätzle)"
-                            placeholderTextColor={theme === 'dark' ? "#999" : "#666"}
+                            placeholderTextColor={colors.textMuted}
                             value={name}
                             onChangeText={setName}
                         />
@@ -291,7 +291,7 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                         <TextInput
                             style={[styles.input, styles.descriptionInput]}
                             placeholder="Beschreibung (optional)"
-                            placeholderTextColor={theme === 'dark' ? "#999" : "#666"}
+                            placeholderTextColor={colors.textMuted}
                             value={description}
                             onChangeText={setDescription}
                             multiline
@@ -301,7 +301,7 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                         <TextInput
                             style={[styles.input, styles.descriptionInput]}
                             placeholder="Zutaten (optional, eine pro Zeile)"
-                            placeholderTextColor={theme === 'dark' ? "#999" : "#666"}
+                            placeholderTextColor={colors.textMuted}
                             value={ingredientsText}
                             onChangeText={setIngredientsText}
                             multiline
@@ -314,8 +314,8 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                                 style={[
                                     styles.mealTypeChip,
                                     mealTypes.includes('breakfast') && {
-                                        backgroundColor: theme === 'dark' ? '#E9C46A' : '#E9C46A',
-                                        borderColor: '#E9C46A'
+                                        backgroundColor: colors.secondary,
+                                        borderColor: colors.secondary
                                     }
                                 ]}
                                 onPress={() => toggleMealType('breakfast')}
@@ -323,13 +323,13 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                                 <Ionicons
                                     name="cafe-outline"
                                     size={18}
-                                    color={mealTypes.includes('breakfast') ? '#1D3557' : colors.text}
+                                    color={mealTypes.includes('breakfast') ? colors.onSecondary : colors.text}
                                     style={{ marginRight: 6 }}
                                 />
                                 <Text
                                     style={[
                                         styles.mealTypeText,
-                                        mealTypes.includes('breakfast') && { color: '#1D3557', fontWeight: 'bold' }
+                                        mealTypes.includes('breakfast') && { color: colors.onSecondary, fontWeight: 'bold' }
                                     ]}
                                 >
                                     Frühstück
@@ -340,8 +340,8 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                                 style={[
                                     styles.mealTypeChip,
                                     mealTypes.includes('main') && {
-                                        backgroundColor: colors.primary,
-                                        borderColor: colors.primary
+                                        backgroundColor: colors.primarySolid,
+                                        borderColor: colors.primarySolid
                                     }
                                 ]}
                                 onPress={() => toggleMealType('main')}
@@ -349,13 +349,13 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                                 <Ionicons
                                     name="restaurant-outline"
                                     size={18}
-                                    color={mealTypes.includes('main') ? '#fff' : colors.text}
+                                    color={mealTypes.includes('main') ? colors.onPrimary : colors.text}
                                     style={{ marginRight: 6 }}
                                 />
                                 <Text
                                     style={[
                                         styles.mealTypeText,
-                                        mealTypes.includes('main') && { color: '#fff', fontWeight: 'bold' }
+                                        mealTypes.includes('main') && { color: colors.onPrimary, fontWeight: 'bold' }
                                     ]}
                                 >
                                     Mittag- / Abendessen
@@ -372,12 +372,12 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                                         key={cat}
                                         style={[
                                             styles.categoryChip,
-                                            { borderColor: isSelected ? (colors as any)[cat] : (theme === 'dark' ? '#444' : '#ddd') },
+                                            { borderColor: isSelected ? (colors as any)[cat] : colors.border },
                                             isSelected && { backgroundColor: (colors as any)[cat] }
                                         ]}
                                         onPress={() => toggleCategory(cat)}
                                     >
-                                        <Text style={[styles.categoryText, isSelected && styles.selectedCategoryText, { color: isSelected ? '#fff' : colors.text }]}>
+                                        <Text style={[styles.categoryText, { color: isSelected ? colors.chipSelectedText : colors.text }]}>
                                             {getCategoryLabel(cat)}
                                         </Text>
                                     </TouchableOpacity>
@@ -394,12 +394,12 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                                         key={mins}
                                         style={[
                                             styles.categoryChip,
-                                            { borderColor: isSelected ? colors.primary : (theme === 'dark' ? '#444' : '#ddd') },
-                                            isSelected && { backgroundColor: colors.primary }
+                                            { borderColor: isSelected ? colors.primarySolid : colors.border },
+                                            isSelected && { backgroundColor: colors.primarySolid }
                                         ]}
                                         onPress={() => setDuration(isSelected ? undefined : mins)}
                                     >
-                                        <Text style={[styles.categoryText, isSelected && styles.selectedCategoryText, { color: isSelected ? '#fff' : colors.text }]}>
+                                        <Text style={[styles.categoryText, { color: isSelected ? colors.onPrimary : colors.text }]}>
                                             {mins} Min
                                         </Text>
                                     </TouchableOpacity>
@@ -420,12 +420,12 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                                         key={diff.id}
                                         style={[
                                             styles.categoryChip,
-                                            { borderColor: isSelected ? colors.primary : (theme === 'dark' ? '#444' : '#ddd') },
-                                            isSelected && { backgroundColor: colors.primary }
+                                            { borderColor: isSelected ? colors.primarySolid : colors.border },
+                                            isSelected && { backgroundColor: colors.primarySolid }
                                         ]}
                                         onPress={() => setDifficulty(isSelected ? undefined : diff.id as any)}
                                     >
-                                        <Text style={[styles.categoryText, isSelected && styles.selectedCategoryText, { color: isSelected ? '#fff' : colors.text }]}>
+                                        <Text style={[styles.categoryText, { color: isSelected ? colors.onPrimary : colors.text }]}>
                                             {diff.label}
                                         </Text>
                                     </TouchableOpacity>
@@ -441,7 +441,7 @@ export default function AddMealModal({ visible, onClose, onAdd, initialMealType 
                             <Switch
                                 value={isShared}
                                 onValueChange={setIsShared}
-                                trackColor={{ false: theme === 'dark' ? '#555' : '#ccc', true: colors.primary + '80' }}
+                                trackColor={{ false: colors.border, true: colors.primarySolid + '80' }}
                                 thumbColor={isShared ? colors.primary : '#f4f3f4'}
                             />
                         </View>
@@ -498,6 +498,8 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         maxHeight: '90%',
         backgroundColor: colors.card,
         borderRadius: 20,
+        borderWidth: 1,
+        borderColor: colors.border,
         padding: 20,
         alignItems: 'center',
         shadowColor: '#000',
@@ -526,8 +528,8 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     importInput: {
         flex: 1,
         marginBottom: 0,
-        backgroundColor: 'rgba(128,128,128,0.1)',
-        borderColor: 'transparent',
+        backgroundColor: colors.inputBackground,
+        borderColor: colors.border,
     },
     importButton: {
         width: 50,
@@ -546,7 +548,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         borderRadius: 14,
         overflow: 'hidden',
         position: 'relative',
-        backgroundColor: theme === 'dark' ? '#1c1c1e' : '#f0f0f0',
+        backgroundColor: colors.surfaceSecondary,
     },
     imagePreview: {
         width: '100%',
@@ -585,13 +587,13 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         borderRadius: 14,
         borderWidth: 1.5,
         borderStyle: 'dashed',
-        borderColor: theme === 'dark' ? '#3e3e42' : '#d1d5db',
+        borderColor: colors.border,
         alignItems: 'center',
-        backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
+        backgroundColor: colors.surfaceSecondary,
     },
     photoPickerPrompt: {
         fontSize: 13,
-        color: theme === 'dark' ? '#9ca3af' : '#6b7280',
+        color: colors.textMuted,
         marginBottom: 10,
         fontWeight: '500',
     },
@@ -612,12 +614,12 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
     },
     input: {
         width: '100%',
-        backgroundColor: theme === 'dark' ? '#222' : '#f5f5f5',
+        backgroundColor: colors.inputBackground,
         color: colors.text,
         padding: 14,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: theme === 'dark' ? '#333' : '#eee',
+        borderColor: colors.border,
         marginBottom: 12,
         fontSize: 15,
     },
@@ -650,8 +652,8 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         paddingHorizontal: 12,
         borderRadius: 14,
         borderWidth: 1.5,
-        borderColor: theme === 'dark' ? '#444' : '#ddd',
-        backgroundColor: theme === 'dark' ? '#1a1a1a' : '#fff',
+        borderColor: colors.border,
+        backgroundColor: colors.surfaceSecondary,
     },
     mealTypeText: {
         fontSize: 13,
@@ -670,7 +672,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         paddingHorizontal: 16,
         borderRadius: 18,
         borderWidth: 1,
-        backgroundColor: theme === 'dark' ? '#1a1a1a' : '#fff',
+        backgroundColor: colors.surfaceSecondary,
     },
     categoryText: {
         color: colors.text,
@@ -678,14 +680,16 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         fontSize: 13,
     },
     selectedCategoryText: {
-        color: '#fff',
+        color: colors.onPrimary,
     },
     shareContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         width: '100%',
-        backgroundColor: colors.background,
+        backgroundColor: colors.surfaceSecondary,
+        borderWidth: 1,
+        borderColor: colors.border,
         padding: 12,
         borderRadius: 10,
         marginBottom: 16,
@@ -700,7 +704,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         fontWeight: '600',
     },
     shareHint: {
-        color: '#888',
+        color: colors.textMuted,
         fontSize: 12,
         marginTop: 2,
     },
@@ -719,7 +723,9 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         marginHorizontal: 4,
     },
     cancelButton: {
-        backgroundColor: theme === 'dark' ? '#333' : '#f0f0f0',
+        backgroundColor: colors.surfaceSecondary,
+        borderWidth: 1,
+        borderColor: colors.border,
     },
     cancelButtonText: {
         color: colors.text,
@@ -727,10 +733,10 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         fontSize: 15,
     },
     addButton: {
-        backgroundColor: colors.primary,
+        backgroundColor: colors.primarySolid,
     },
     successButton: {
-        backgroundColor: '#10B981',
+        backgroundColor: colors.successSolid,
     },
     buttonInnerLoading: {
         flexDirection: 'row',
@@ -741,7 +747,7 @@ const getStyles = (colors: any, theme: string) => StyleSheet.create({
         opacity: 0.5,
     },
     buttonText: {
-        color: '#fff',
+        color: colors.onPrimary,
         fontWeight: 'bold',
         fontSize: 15,
     },

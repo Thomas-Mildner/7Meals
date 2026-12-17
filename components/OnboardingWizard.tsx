@@ -90,7 +90,7 @@ export default function OnboardingWizard({ visible, onClose }: OnboardingWizardP
                     </View>
 
                     <Text style={[styles.title, { color: colors.text }]}>{currentSlide.title}</Text>
-                    <Text style={[styles.description, { color: theme === 'dark' ? '#ccc' : '#666' }]}>
+                    <Text style={[styles.description, { color: colors.textSecondary }]}>
                         {currentSlide.description}
                     </Text>
                 </View>
@@ -102,7 +102,7 @@ export default function OnboardingWizard({ visible, onClose }: OnboardingWizardP
                                 key={index} 
                                 style={[
                                     styles.dot, 
-                                    { backgroundColor: index === activeIndex ? colors.primary : (theme === 'dark' ? '#444' : '#ccc') },
+                                    { backgroundColor: index === activeIndex ? colors.primary : colors.border },
                                     index === activeIndex && styles.activeDot
                                 ]} 
                             />
@@ -110,17 +110,17 @@ export default function OnboardingWizard({ visible, onClose }: OnboardingWizardP
                     </View>
 
                     <TouchableOpacity 
-                        style={[styles.nextButton, { backgroundColor: colors.primary }]} 
+                        style={[styles.nextButton, { backgroundColor: colors.primarySolid }]} 
                         onPress={handleNext}
                         activeOpacity={0.8}
                     >
-                        <Text style={styles.nextButtonText}>
+                        <Text style={[styles.nextButtonText, { color: colors.onPrimary }]}>
                             {activeIndex === SLIDES.length - 1 ? 'Los geht\'s' : 'Weiter'}
                         </Text>
                         <Ionicons 
                             name={activeIndex === SLIDES.length - 1 ? "checkmark" : "arrow-forward"} 
                             size={20} 
-                            color="#fff" 
+                            color={colors.onPrimary} 
                             style={{marginLeft: 8}} 
                         />
                     </TouchableOpacity>
